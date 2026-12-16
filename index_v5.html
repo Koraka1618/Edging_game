@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>寸止小游戏</title>
+<style>
+:root {
+  --bg: #0d1117;
+  --card: #161b22;
+  --border: #30363d;
+  --text: #c9d1d9;
+  --text2: #8b949e;
+  --accent: #f78166;
+  --pink: #db61a2;
+  --green: #3fb950;
+  --red: #da3633;
+  --input-bg: #0d1117;
+  --btn-bg: #21262d;
+  --btn-hover: #30363d;
+  --radius: 8px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+}
+
+.screen {
+  display: none;
+  width: 100%;
+  max-width: 520px;
+  padding: 20px;
+  margin: 0 auto;
+}
+.screen.active { display: block; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 12px;
+}
+
+h1 {
+  text-align: center;
+  font-size: 1.6rem;
+  margin-bottom: 4px;
+  color: var(--accent);
+  letter-spacing: 2px;
+}
+h2 {
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+.subtitle {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text2);
+  margin-bottom: 16px;
+}
+
+.mode-select {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.mode-btn {
+  flex: 1;
+  padding: 14px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--btn-bg);
+  color: var(--text);
+  font-size: 1rem;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+}
+.mode-btn:hover { background: var(--btn-hover); }
+.mode-btn.selected {
+  border-color: var(--accent);
+  background: rgba(247,129,102,0.1);
+  color: var(--accent);
+}
+
+.form-group { margin-bottom: 12px; }
+.form-group label {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.form-group .unit {
+  font-size: 0.78rem;
+  color: var(--text2);
+  font-weight: normal;
+}
+.form-row {
+  display: flex;
+  gap: 10px;
+}
+.form-row .form-group { flex: 1; }
+
+input[type="number"] {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--input-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 0.95rem;
+  -moz-appearance: textfield;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"]:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(247,129,102,0.15);
+}
+input.error {
+  border-color: var(--red) !important;
+  box-shadow: 0 0 0 2px rgba(218,54,51,0.15) !important;
+}
+
+.file-label {
+  display: block;
+  padding: 12px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+  cursor: pointer;
+  color: var(--text2);
+  transition: all 0.15s;
+  font-size: 0.9rem;
+}
+.file-label:hover { border-color: var(--accent); color: var(--accent); }
+.file-info {
+  font-size: 0.78rem;
+  color: var(--text2);
+  margin-top: 4px;
+}
+
+.btn {
+  display: inline-block;
+  padding: 12px 24px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+  font-weight: 500;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: var(--accent);
+  color: #000;
+  width: 100%;
+}
+.btn-primary:hover { opacity: 0.9; }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-secondary {
+  background: var(--btn-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  width: 100%;
+}
+.btn-secondary:hover { background: var(--btn-hover); }
+.btn-danger {
+  background: var(--red);
+  color: #fff;
+}
+.btn-danger:hover { opacity: 0.9; }
+.btn-small {
+  padding: 8px 16px;
+  font-size: 0.85rem;
+}
+.btn-row { display: flex; gap: 10px; margin-top: 12px; }
+.btn-row .btn { flex: 1; }
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+}
+.toggle-row span { font-size: 0.88rem; color: var(--text); }
+.toggle-switch {
+  position: relative;
+  width: 48px;
+  height: 26px;
+  flex-shrink: 0;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute;
+  inset: 0;
+  background: var(--border);
+  border-radius: 26px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  left: 3px;
+  bottom: 3px;
+  background: var(--text);
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+.toggle-switch input:checked + .toggle-slider { background: var(--accent); }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(22px); }
+.toggle-switch input:disabled + .toggle-slider { opacity: 0.35; cursor: not-allowed; }
+
+/* Game Screen */
+#game-screen {
+  max-width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  display: none;
+  flex-direction: column;
+  padding: 0;
+}
+#game-screen.active { display: flex; }
+
+.game-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 16px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.game-timer-wrap {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.game-timer-label {
+  font-size: 0.75rem;
+  color: var(--text2);
+  margin-right: 4px;
+}
+.game-timer { font-size: 2rem; font-weight: bold; font-variant-numeric: tabular-nums; }
+.game-timer-ms { font-size: 1.1rem; font-weight: bold; color: var(--text2); font-variant-numeric: tabular-nums; }
+.game-timer-unit { font-size: 0.85rem; color: var(--text2); }
+.game-bpm { font-size: 0.9rem; color: var(--accent); font-weight: 600; }
+.game-segment { font-size: 0.9rem; color: var(--text2); }
+
+.game-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.game-beat-area {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 0;
+  transition: background 0.08s;
+}
+.beat-content {
+  text-align: center;
+  transition: transform 0.06s;
+}
+.beat-char {
+  font-size: 3.5rem;
+  line-height: 1;
+  transition: all 0.08s;
+}
+.beat-char.up { color: var(--pink); }
+.beat-char.down { color: var(--accent); }
+.beat-badge {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  margin-top: 4px;
+  transition: all 0.08s;
+}
+.beat-badge.up { background: rgba(219,97,162,0.6); }
+.beat-badge.down { background: rgba(247,129,102,0.6); }
+.beat-pulse { transform: scale(1.2); }
+
+.game-progress-wrap {
+  padding: 0 16px;
+  flex-shrink: 0;
+}
+.progress-bar-outer {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.progress-bar-inner {
+  height: 100%;
+  background: linear-gradient(90deg, var(--pink), var(--accent));
+  border-radius: 3px;
+  transition: width 0.1s linear;
+  width: 0%;
+}
+.progress-text {
+  font-size: 0.75rem;
+  color: var(--text2);
+  text-align: right;
+}
+
+.game-image-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 120px;
+  background: #000;
+  overflow: hidden;
+}
+.game-image-area img {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+}
+.game-image-placeholder {
+  color: var(--text2);
+  font-size: 0.9rem;
+}
+
+.game-instructions {
+  padding: 10px 16px;
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.instruction-tag {
+  flex: 1;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text2);
+}
+.instruction-tag .label { font-size: 0.72rem; color: var(--text2); margin-bottom: 2px; }
+.instruction-tag .value { color: var(--text); font-weight: 500; }
+
+.game-controls {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px;
+  flex-shrink: 0;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+/* Result Screen */
+#result-screen {
+  max-width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+#result-screen.active { display: flex; }
+.result-text {
+  font-size: 4rem;
+  font-weight: 900;
+  text-align: center;
+  animation: resultIn 0.6s ease-out;
+}
+.result-text.success { color: var(--green); }
+.result-text.fail { color: var(--text2); }
+.result-text.giveup { color: var(--red); }
+.result-text.ruined { color: var(--accent); }
+.result-sub {
+  font-size: 1rem;
+  color: var(--text2);
+  margin-top: 12px;
+  text-align: center;
+}
+
+.edging-bar {
+  display: none;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 16px;
+  flex-shrink: 0;
+  justify-content: center;
+}
+.edging-bar.active { display: flex; }
+.edging-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--btn-bg);
+  color: var(--text);
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: all 0.1s;
+  white-space: nowrap;
+}
+.edging-btn:active { transform: scale(0.95); }
+.edging-btn.primary {
+  background: var(--accent);
+  color: #000;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.edging-record-wrap {
+  margin-top: 20px;
+  width: 100%;
+  max-width: 400px;
+  text-align: left;
+  font-size: 0.82rem;
+  color: var(--text2);
+}
+.edging-record-wrap h4 {
+  text-align: center;
+  color: var(--accent);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.edging-record-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 0;
+  border-bottom: 1px solid rgba(48,54,61,0.4);
+}
+.edging-summary {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.edging-summary .row {
+  display: flex;
+  justify-content: space-between;
+  padding: 1px 0;
+}
+.edging-none {
+  text-align: center;
+  color: var(--text2);
+  font-size: 0.82rem;
+  margin-top: 8px;
+}
+
+@keyframes resultIn {
+  0% { transform: scale(2); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Debug Overlay */
+#debug-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.85);
+  z-index: 999;
+  overflow-y: auto;
+  padding: 20px;
+}
+#debug-overlay.active { display: block; }
+.debug-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  max-width: 500px;
+  margin: 40px auto;
+  font-size: 0.88rem;
+}
+.debug-card h3 {
+  margin-bottom: 14px;
+  color: var(--accent);
+  font-size: 1rem;
+}
+.debug-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(48,54,61,0.5);
+  color: var(--text2);
+}
+.debug-row .val { color: var(--text); }
+.debug-row.highlight {
+  background: rgba(247,129,102,0.12);
+  margin: 0 -10px;
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+.debug-row.highlight .val { color: var(--accent); font-weight: bold; }
+.debug-close {
+  display: block;
+  margin: 14px auto 0;
+}
+
+/* Simulation Screen */
+.sim-segment {
+  display: grid;
+  grid-template-columns: 42px 52px 1fr 1fr 1fr;
+  gap: 6px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(48,54,61,0.4);
+  font-size: 0.8rem;
+  align-items: center;
+}
+.sim-segment .seg-idx { color: var(--text2); }
+.sim-segment .seg-dur { color: var(--text2); font-variant-numeric: tabular-nums; }
+.sim-segment .seg-bpm { color: var(--accent); }
+.sim-segment .seg-strength { color: var(--pink); }
+.sim-segment .seg-length { color: var(--text); }
+.sim-segment.sim-rest { background: rgba(48,54,61,0.3); }
+.sim-header {
+  display: grid;
+  grid-template-columns: 42px 52px 1fr 1fr 1fr;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: var(--text2);
+  padding: 4px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+
+#about-screen h3 {
+  font-size: 1rem;
+  color: var(--accent);
+  margin: 20px 0 8px;
+}
+#about-screen h3:first-of-type { margin-top: 0; }
+#about-screen p { margin-bottom: 8px; color: var(--text2); }
+#about-screen ol, #about-screen ul {
+  margin: 0 0 10px 18px;
+  color: var(--text2);
+}
+#about-screen li { margin-bottom: 4px; }
+#about-screen strong { color: var(--text); }
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 16px;
+  left: auto;
+  transform: none;
+  background: var(--accent);
+  color: #000;
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  font-size: 0.88rem;
+  font-weight: 500;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  max-width: 260px;
+  text-align: center;
+  transition: opacity 0.3s;
+}
+.toast.show { opacity: 1; }
+
+@media (max-width: 480px) {
+  .beat-char { font-size: 2.5rem; }
+  .beat-badge { width: 14px; height: 14px; }
+  .result-text { font-size: 3rem; }
+  .form-row { flex-direction: column; gap: 0; }
+  .sim-segment { grid-template-columns: 36px 44px 1fr 1fr 1fr; font-size: 0.72rem; }
+  .sim-header { grid-template-columns: 36px 44px 1fr 1fr 1fr; }
+  .game-timer { font-size: 1.6rem; }
+  .game-timer-ms { font-size: 0.9rem; }
+  .game-timer-label { font-size: 0.65rem; }
+  .game-timer-unit { font-size: 0.72rem; }
+  .game-bpm { font-size: 0.75rem; }
+  .game-segment { font-size: 0.75rem; }
+}
+
+@media (min-width: 768px) {
+  #game-screen {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .game-top {
+    padding: 14px 24px 8px;
+  }
+  .game-timer-label { font-size: 0.85rem; }
+  .game-timer { font-size: 2.4rem; }
+  .game-timer-ms { font-size: 1.3rem; }
+  .game-timer-unit { font-size: 0.9rem; }
+  .game-bpm { font-size: 1rem; }
+  .game-segment { font-size: 1rem; }
+
+  .game-main {
+    flex-direction: column;
+  }
+
+  .game-image-area {
+    flex: 1;
+    min-height: 200px;
+    margin: 0 12px;
+    border-radius: var(--radius);
+  }
+  .game-image-area img {
+    height: 100%;
+    width: 100%;
+    object-fit: contain;
+  }
+
+  .game-beat-area {
+    flex: 0 0 auto;
+    padding: 6px 0;
+  }
+  .beat-char { font-size: 3.5rem; }
+  .beat-badge { width: 18px; height: 18px; }
+
+  .game-progress-wrap { padding: 0 24px; }
+  .game-instructions { padding: 8px 24px; }
+  .game-controls {
+    padding: 8px 24px 16px;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (min-width: 1024px) {
+  #game-screen { max-width: 760px; }
+  .game-timer { font-size: 2.8rem; }
+  .game-timer-ms { font-size: 1.5rem; }
+  .game-bpm { font-size: 1.1rem; }
+  .game-segment { font-size: 1.05rem; }
+  .game-image-area { min-height: 250px; }
+  .beat-char { font-size: 4rem; }
+  .beat-badge { width: 22px; height: 22px; }
+}
+</style>
+</head>
+<body>
+
+<!-- INPUT SCREEN -->
+<div id="input-screen" class="screen active">
+  <div class="card">
+    <h1>寸止小游戏</h1>
+    <div class="subtitle">二分之一拍节拍器 <a href="javascript:void(0)" id="btnAbout" style="color:var(--text2);font-size:0.8rem;margin-left:8px">关于</a></div>
+
+    <div class="mode-select" id="modeSelect">
+      <button class="mode-btn selected" data-mode="hand">🖐 使用手</button>
+      <button class="mode-btn" data-mode="cup">🥤 使用飞机杯</button>
+    </div>
+
+    <div class="form-group">
+      <label>节拍器总时长 <span class="unit">（秒）</span></label>
+      <input type="number" id="inpDuration" value="360" min="60" max="3700" placeholder="60 ~ 3700">
+    </div>
+
+    <div class="form-group">
+      <label>允许射精概率 <span class="unit">（%）</span></label>
+      <input type="number" id="inpSuccess" value="90" min="0" max="100" placeholder="0 ~ 100">
+    </div>
+
+    <div class="toggle-row">
+      <span>允许毁灭高潮</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="toggleRuined">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div class="form-group" id="ruinedProbGroup" style="display:none">
+      <label>毁灭高潮概率 <span class="unit">（%，占允许射精中的比例）</span></label>
+      <input type="number" id="inpRuinedProb" value="10" min="0" max="100" placeholder="0 ~ 100">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>最小频率 <span class="unit">（BPM）</span></label>
+        <input type="number" id="inpMinBPM" value="40" min="20" max="310" placeholder="≥ 20">
+      </div>
+      <div class="form-group">
+        <label>最大频率 <span class="unit">（BPM）</span></label>
+        <input type="number" id="inpMaxBPM" value="180" min="20" max="310" placeholder="≤ 310">
+      </div>
+    </div>
+
+    <div class="toggle-row">
+      <span>显示力度指示</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="toggleStrength" checked>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div class="toggle-row">
+      <span>显示长度指示</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="toggleLength" checked>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div class="toggle-row">
+      <span>显示总段数</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="toggleSegment" checked>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div class="toggle-row">
+      <span>显示计时器</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="toggleTimer" checked>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div class="toggle-row">
+      <span>允许休息间隔</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="toggleRest">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div class="form-group" id="restCountGroup" style="display:none">
+      <label>最多休息间隔数 <span class="unit">（次）</span></label>
+      <input type="number" id="inpRestCount" value="3" min="0" max="50" placeholder="0 ~ 50">
+    </div>
+    <div class="toggle-row">
+      <span>开启寸止记录</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="toggleEdging">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div class="toggle-row">
+      <span>结算时播放节拍器</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="toggleEndSound">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div class="toggle-row">
+      <span>节拍器声音</span>
+    </div>
+    <div class="mode-select" id="soundMode" style="margin-bottom:12px">
+      <button class="mode-btn selected" data-sound="metronome">节拍器原声</button>
+      <button class="mode-btn" data-sound="voice">し / こ 人声</button>
+    </div>
+
+    <div class="form-group">
+      <label>选择图片文件夹</label>
+      <label class="file-label" for="inpImages">
+        📁 点击选择图片文件夹（或选择多张图片）
+      </label>
+      <input type="file" id="inpImages" webkitdirectory directory multiple accept="image/*" style="display:none">
+      <div class="file-info" id="fileInfo">未选择图片</div>
+    </div>
+
+    <div class="form-group">
+      <label>每张图片播放时长 <span class="unit">（秒）</span></label>
+      <input type="number" id="inpImageDur" value="5" min="0.5" step="0.5" placeholder="秒">
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="btnSimulate">模拟测试</button>
+      <button class="btn btn-primary" id="btnConfirm">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- SIMULATION SCREEN -->
+<div id="simulation-screen" class="screen">
+  <div class="card">
+    <h2>模拟测试结果</h2>
+    <div class="debug-row"><span>使用模式</span><span class="val" id="simMode">-</span></div>
+    <div class="debug-row"><span>总段数</span><span class="val" id="simSegCount">-</span></div>
+    <div class="debug-row"><span>用户输入时长</span><span class="val" id="simInputDur">-</span></div>
+    <div class="debug-row"><span>实际运行时长</span><span class="val" id="simActualDur">-</span></div>
+    <div class="debug-row"><span>允许射精概率</span><span class="val" id="simThreshold">-</span></div>
+    <div class="debug-row" id="simRuinedRow" style="display:none"><span>毁灭高潮概率</span><span class="val" id="simRuinedProb">-</span></div>
+    <div class="debug-row"><span>本次模拟结果</span><span class="val" id="simResult">-</span></div>
+
+    <div class="sim-header" style="margin-top:12px">
+      <span>段</span><span>时长</span><span>BPM</span><span>力度</span><span>长度</span>
+    </div>
+    <div id="simSegmentList"></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-secondary" id="btnSimBack">返回修改</button>
+    <button class="btn btn-primary" id="btnSimEnter">进入游戏</button>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game-screen">
+  <div class="game-top" id="gameTop">
+    <span class="game-timer-wrap" id="timerWrap">
+      <span class="game-timer-label">本次已坚持时长</span>
+      <span class="game-timer" id="gameTimer">0</span><span class="game-timer-ms" id="gameTimerMs">.00</span><span class="game-timer-unit"> 秒</span>
+    </span>
+    <span class="game-bpm" id="gameBPM">- BPM</span>
+    <span class="game-segment" id="gameSegLabel">段数 1/1</span>
+  </div>
+
+  <div class="game-main">
+    <div class="game-image-area" id="imageArea">
+      <span class="game-image-placeholder" id="imagePlaceholder">暂无图片</span>
+      <img id="currentImage" src="" alt="" style="display:none">
+    </div>
+
+    <div class="game-beat-area" id="beatArea">
+      <div class="beat-content" id="beatContent">
+        <div class="beat-char up" id="beatChar">⬆️</div>
+        <div class="beat-badge up" id="beatBadge"></div>
+      </div>
+    </div>
+
+    <div class="game-progress-wrap">
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="progressBar"></div>
+      </div>
+      <div class="progress-text" id="progressText">0%</div>
+    </div>
+
+    <div class="game-instructions" id="gameInstructions">
+      <div class="instruction-tag">
+        <div class="label">力度指示</div>
+        <div class="value" id="instrStrength">-</div>
+      </div>
+      <div class="instruction-tag">
+        <div class="label">长度指示</div>
+        <div class="value" id="instrLength">-</div>
+      </div>
+    </div>
+
+    <div class="edging-bar" id="edgingBar">
+      <button class="edging-btn primary" id="btnEdgingArrive">我已到达寸止</button>
+      <span class="edging-hint" id="edgingHint" style="display:none;width:100%;text-align:center;font-size:0.72rem;color:var(--text2);padding:2px 0">选择本次寸止时长：</span>
+      <button class="edging-btn" id="btnEdgingInstant" style="display:none">记录：一瞬间</button>
+      <button class="edging-btn" id="btnEdgingLt3" style="display:none">记录：＜3秒</button>
+      <button class="edging-btn" id="btnEdging3_5" style="display:none">记录：3~5秒</button>
+      <button class="edging-btn" id="btnEdging5_10" style="display:none">记录：5~10秒</button>
+      <button class="edging-btn" id="btnEdging10_30" style="display:none">记录：10~30秒</button>
+    </div>
+
+    <div class="game-controls">
+      <button class="btn btn-secondary" id="btnPause" disabled>暂停</button>
+      <button class="btn btn-danger btn-small" id="btnGiveUp">我认输</button>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT SCREEN -->
+<div id="about-screen" class="screen">
+  <div class="card" style="max-height:none;overflow:visible;font-size:0.9rem;line-height:1.7">
+    <h2>关于寸止小游戏</h2>
+
+    <h3>什么是寸止（Edging）</h3>
+    <p>寸止，英文称为 Edging 或 Orgasm Control（高潮控制），是一种通过在临近高潮时主动停止或减轻刺激来延缓高潮的行为。其核心在于反复接近高潮阈值却不跨越，从而延长性体验、增强最终的释放感。寸止包含生理维度（训练盆底肌群和自主神经系统）和心理维度（练习延迟满足能力）。术语来源于中文——"寸"有精妙之意，"止"即停止，形象地描述了在高潮临界点前恰到好处地停下的动作。</p>
+
+    <h3>寸止的历史与文化背景</h3>
+    <p>在现代，寸止首先作为 BDSM 文化中"高潮控制"（Orgasm Control）和"高潮否认"（Orgasm Denial）实践的核心内容之一而广为人知——支配方通过控制被支配方的高潮时机来建立权力交换关系。21 世纪初，随着互联网亚文化的发展，寸止逐渐从伴侣互动延伸到个人自我挑战和游戏化场景，诞生了"寸止挑战"、"No Nut November"等社区运动。</p>
+    <p>约 2010 年代，海外社区开始将节拍器（Metronome）引入寸止训练，参与者分享自制的 BPM 节奏脚本——跟随节拍的轻重交替执行"刺激"和"暂停"动作。这种游戏化设计因引入的随机性和不确定性而迅速流行。</p>
+
+    <h3>常见寸止游戏形式</h3>
+
+    <h4>红绿灯玩法（Stoplight Game）</h4>
+    <p>最经典、最简单的寸止游戏形式：</p>
+    <ul>
+      <li><strong>🟢 绿灯</strong>：自由刺激，可以按喜欢的任何方式和节奏进行</li>
+      <li><strong>🟡 黄灯</strong>：减缓刺激速度或减小力度，保持中等唤醒水平</li>
+      <li><strong>🔴 红灯</strong>：立即停止所有刺激，等待唤醒水平下降</li>
+    </ul>
+    <p>信号随机变化，每次持续时间随机。优势在于简单直观，适合初学者；局限在于缺乏精细化节奏指导，新鲜感随重复使用递减。</p>
+
+    <h4>节拍器玩法（Metronome Game）</h4>
+    <p>红绿灯模式的精细化升级，将简单的"动/停"二元信号替换为带精确节奏的连续性节拍。本游戏即属于此类型。核心机制包括：</p>
+    <ul>
+      <li><strong>BPM 节奏变化</strong>：从 40 BPM 到 310 BPM，随机切换快慢节奏</li>
+      <li><strong>段落系统</strong>：总时长分割为 8~30 秒的随机段落，每段有独立的 BPM 和指示</li>
+      <li><strong>概率博弈</strong>：设定允许射精概率，游戏结束时系统随机判定结果</li>
+      <li><strong>力度 + 长度双重指示</strong>：同时给出刺激力度和动作幅度的引导</li>
+    </ul>
+
+    <h3>毁灭高潮（Ruined Orgasm）</h3>
+    <p>毁灭高潮是高潮控制实践中一个极端的技法：在射精/高潮的不可避免点到来的瞬间完全撤离所有刺激，使身体在没有持续触觉输入的情况下完成释放反射，但大脑却不获得伴随性的愉悦感和满足感。这一技术的核心在于揭示了<strong>射精与高潮是两个可分离的事件</strong>——前者是脊髓调控的反射行为，后者是大脑皮层和边缘系统的复杂神经事件。</p>
+    <p>毁灭高潮的历史根源可追溯至 BDSM 社区中支配方对被支配方的"高潮毁坏"（Orgasm Ruination）仪式。2010 年代中期后，单人自我毁灭高潮开始在网络上兴起为一种独立的自挑战形式。结果是一种独特的心理体验——释放后非但没有满足感，反而因"付出了却没有得到奖赏"而产生强烈的心理落差，性张力迅速重新积累，不应期大幅缩短甚至消失。部分实践者报告毁灭高潮后数分钟内即可再次勃起/唤醒并继续活动。</p>
+    <p><strong>注意事项：</strong>毁灭高潮存在特殊的健康风险。在男性中，施加会阴部压力可能导致逆行射精（精液进入膀胱）。频繁实践可能对大脑的多巴胺奖赏通路产生累积的负面效应，引发动力下降或情绪波动。建议频率不超过每周 1~2 次，且与正常高潮交替进行，维持奖赏系统的健康平衡。不建议在重要工作或人际互动前进行。</p>
+
+    <h4>毁灭高潮对男性和女性的影响</h4>
+    <p><strong>男性：</strong>毁灭高潮中脊髓完成射精反射但大脑奖赏系统未被满足，导致不应期大幅缩短（3~15 分钟即可再次勃起）和睾酮反跳式升高。认知层面训练的是"获得部分奖赏后继续控制"的前额叶抑制能力，具有冲动控制的迁移价值。生理上可能出现精囊残余感和前列腺区坠胀，通常 30~60 分钟内消退。</p>
+    <p><strong>女性：</strong>女性高潮存在更长的平台期和多重高潮能力，撤离刺激的时机对结果影响巨大——早期撤离可能完全终止高潮，临界点撤离产生碎片化收缩感。阴蒂高潮对刺激撤离更敏感，G 点/阴道高潮可能在停止刺激后有残余深部收缩。毁灭高潮后伴随的轻度空虚感可能比男性更持久，但性张力积累也更持续。无论性别，毁灭高潮共同揭示了身体反应与主观体验的可分离性，将性反应重新定义为可训练的生理-心理复合技能。</p>
+
+    <h3>高潮管理对男性和女性的影响</h3>
+
+    <h4>男性</h4>
+    <p><strong>生理影响：</strong>男性寸止的核心在于调控射精反射——识别"射精不可避免点"（Point of Ejaculatory Inevitability）的前兆信号。反复的暂停→收缩盆底肌→放松→重新刺激的循环，本质上是一种高强度的盆底肌间歇训练。临床性医学中的"停-动技术"（Stop-Start Technique）和"挤压技术"（Squeeze Technique）是早泄行为治疗的一线方法，其机制与寸止训练高度一致。长期训练可逐步提高射精潜伏期，部分男性报告不应期缩短或体验到不射精高潮。</p>
+    <p><strong>心理影响：</strong>将注意力从"结果"（射精）转移到"过程"（感受），增加对身体细微变化的觉察。成功抑制射精的成就感可增强自信心。延迟满足训练的效果可迁移到日常生活中的冲动管理。</p>
+    <p><strong>注意事项：</strong>过度训练可能导致逆行射精或射精疼痛；如有前列腺炎等泌尿生殖系统疾病应咨询医生；不建议每日进行超过一次的长时间训练。</p>
+
+    <h4>女性</h4>
+    <p><strong>生理影响：</strong>女性的高潮控制涉及不同的生理机制。多数女性具有多重高潮的能力而不经历明显的不应期。在高唤醒状态下有意识地收缩和放松盆底肌群（PC 肌等），可实现对唤醒水平的高度调控。凯格尔运动与寸止训练结合可显著增强盆底肌力量，改善压力性尿失禁。寸止训练帮助女性探索阴蒂高潮和阴道高潮两种类型的前兆信号和感受差异。</p>
+    <p><strong>心理影响：</strong>女性的性觉醒过程通常更依赖心理和情境因素。寸止游戏的叙事性和引导性可以增强心理沉浸感。了解自己的兴奋曲线有助于在伴侣关系中更好地进行性沟通。游戏化的形式可以帮助女性以一种轻松的方式探索身体感受，打破性羞耻感。</p>
+    <p><strong>注意事项：</strong>避免过度刺激阴蒂导致暂时性敏感度降低；如有盆腔炎等妇科疾病应咨询医生；尊重身体的自然反应。</p>
+
+    <h3>使用手与使用飞机杯的区别</h3>
+    <ul>
+      <li><strong>使用手</strong>：灵活度和可控性最高——可精确控制力度、速度、握持角度和接触面积，通过不同手指组合产生丰富的刺激模式。手腕和指力的耐力是制约因素。游戏中的"力度指示"专为此模式设计，"用空心手禁止接触"等指令要求高度精细的自制力。</li>
+      <li><strong>使用飞机杯</strong>：内部纹理产生独特的通道挤压感和真空吸附感，整体刺激强度通常高于手部。力度调节的操作复杂度较高，因此此模式隐藏力度指示。挑战重心转向跟随节拍节奏和在高强度刺激下维持控制。需注意材料卫生维护。</li>
+      <li><strong>模式选择建议</strong>：初学者建议从手模式开始建立对唤醒曲线的基础感知；有经验后可尝试飞机杯模式进行更高挑战。</li>
+    </ul>
+
+    <h3>女性使用不同工具的区别</h3>
+    <ul>
+      <li><strong>使用手</strong>：最大灵活性和自由度——可在阴蒂、阴道口、G 点等区域自由切换，力度精确可控。不同手指部位产生丰富触感。到达内部区域深度有限。</li>
+      <li><strong>使用震动玩具</strong>：高频震动产生高效阴蒂刺激，模式一致有助于识别自己的唤醒模式。需注意过度使用可能导致暂时性敏感度降低。</li>
+      <li><strong>使用假阳具</strong>：内部感觉体验——阴道壁张力和 G 点区压力。通常需配合阴蒂刺激才能达到高潮。尺寸形状固定，灵活性有限。</li>
+    </ul>
+
+    <h3>高潮管理的深层意义</h3>
+    <p>从生理学角度，高潮控制的核心是对盆底肌群和自主神经系统的调控训练。反复"接近→撤退"的循环可逐步提高高潮阈值，类似技术已被纳入早泄临床治疗指南。</p>
+    <p>从神经科学角度，高潮控制训练的是交感神经激活状态下的前额叶皮层抑制控制。当身体接近反射性高潮时主动中断刺激，本质上是在训练大脑在高度兴奋状态下保持控制力——这种"热执行功能"（Hot Executive Function）可迁移到日常的情绪管理和冲动控制中。</p>
+    <p>从心理学角度，延迟满足能力与多个正向人生指标显著相关。寸止训练提供了一种高强度、即时反馈的延迟满足练习场景。游戏化的设计（随机 BPM、概率博弈）降低了自我控制的枯燥感，增加了沉浸度。</p>
+    <p>在伴侣关系中，将高潮控制融入性互动——了解彼此的唤醒曲线、共享高潮阈值——有助于建立更深层的身体信任和情感联结，改善性沟通质量。</p>
+
+    <h3>本游戏玩法</h3>
+    <ol>
+      <li><strong>选择模式</strong>：使用手或飞机杯。飞机杯模式下无力度指示。</li>
+      <li><strong>配置参数</strong>：设定总时长（实际运行在预设值 ±10% 内随机）、允许射精概率、BPM 范围、声音类型（原声或人声）。</li>
+      <li><strong>毁灭高潮模式</strong>（可选）：开启后设定毁灭高潮概率（占允许射精中的比例）。例如允许射精 90%、毁灭高潮 10%，则总体概率为：不射精 10%、正常射精 81%、毁灭高潮 9%。</li>
+      <li><strong>休息间隔模式</strong>（可选）：开启后在节奏段之间随机插入 15 秒休息间隔，期间完全停止刺激和声音（图片照常播放）。最多休息次数由用户设定，总休息时长不超过总时长的 10%。</li>
+      <li><strong>寸止记录模式</strong>（可选）：开启后游戏界面出现"我已到达寸止"按钮，点击后出现 5 个时长按钮（一瞬间、＜3秒、3~5秒、5~10秒、10~30秒）用于记录。可重复使用直到游戏结束。结算界面展示每次记录的游戏时间和时长区间，以及各区间次数的统计汇总和总估时长范围。</li>
+      <li><strong>结算时播放节拍器</strong>（可选）：游戏结束时以用户设定的最大 BPM 播放节拍器声音（与所选声音类型一致），持续 30 秒或至用户点击返回时停止。</li>
+      <li><strong>设置指示开关</strong>：分别控制力度指示、长度指示、总段数、计时器在游戏界面的显示。</li>
+      <li><strong>选择图片</strong>（可选）：选择本地图片文件夹用于游戏画面。无图片时区域折叠。</li>
+      <li><strong>模拟测试</strong>（可选）：预览所有随机生成的节奏段参数，含休息段标记。</li>
+      <li><strong>开始游戏</strong>：跟随节拍器的轻重交替节奏——⬆️（轻音，粉色）时暂停接触或减轻力度，⬇️（重音，橙色）时执行刺激动作。休息段显示"休息中"和"完全停止所有刺激"。</li>
+      <li><strong>游戏控制</strong>：暂停/继续按钮可随时暂停声音和进度；我认输按钮跳转结算界面。</li>
+      <li><strong>结算</strong>：坚持到总时长后根据概率判定结果——"射精！"、"毁灭高潮"或"请下次再来"。认输则显示"杂鱼！"。</li>
+    </ol>
+
+    <h3>术语解释</h3>
+    <ul>
+      <li><strong>BPM</strong>：Beats Per Minute（每分钟节拍数），控制动作节奏快慢</li>
+      <li><strong>允许射精概率</strong>：游戏结束时射精的总概率门槛，引入博弈心理</li>
+      <li><strong>毁灭高潮概率</strong>：在射精发生的前提下，毁灭高潮而非正常射精的概率</li>
+      <li><strong>休息间隔</strong>：节奏段之间插入的 15 秒强制休息期，禁止所有刺激</li>
+      <li><strong>二分之一拍</strong>：轻重交替的节拍结构</li>
+    </ul>
+
+    <h3>注意事项</h3>
+    <ul>
+      <li>本游戏为成人内容，仅供 18 岁以上用户使用</li>
+      <li>如有心血管疾病、高血压等健康问题，请在参与前咨询医生</li>
+      <li>避免过度使用，盆底肌需要恢复时间。如出现身体不适或疼痛，立即停止</li>
+      <li>不要在高处或操作车辆/机器时进行</li>
+      <li>图片内容需由用户自行提供，本应用不内置任何敏感图片</li>
+      <li>所有数据均在本地浏览器运行，不会上传至任何服务器</li>
+    </ul>
+
+    <p style="margin-top:16px;color:var(--text2)">本应用为个人娱乐项目，不构成医疗建议。请安全、理性地使用。</p>
+
+    <button class="btn btn-secondary" id="btnAboutBack" style="margin-top:16px">返回</button>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen">
+  <div class="result-text" id="resultText"></div>
+  <div class="result-sub" id="resultSub"></div>
+  <div class="edging-record-wrap" id="edgingRecordWrap"></div>
+  <button class="btn btn-secondary" id="btnBackToInput" style="margin-top:24px">返回输入界面</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- DEBUG OVERLAY -->
+<div id="debug-overlay">
+  <div class="debug-card">
+    <h3>调试信息</h3>
+    <div class="debug-row"><span>使用模式</span><span class="val" id="dbgMode">-</span></div>
+    <div class="debug-row"><span>总段数</span><span class="val" id="dbgSegCount">-</span></div>
+    <div class="debug-row"><span>用户输入时长</span><span class="val" id="dbgInputDur">-</span></div>
+    <div class="debug-row"><span>实际运行时长</span><span class="val" id="dbgActualDur">-</span></div>
+    <div class="debug-row"><span>允许射精概率</span><span class="val" id="dbgThreshold">-</span></div>
+    <div class="debug-row" id="dbgRuinedRow" style="display:none"><span>毁灭高潮概率</span><span class="val" id="dbgRuinedProb">-</span></div>
+    <div class="debug-row"><span>本次游戏结果</span><span class="val" id="dbgResult">等待结算</span></div>
+    <div style="margin-top:12px;font-size:0.8rem;color:var(--text2)">各段详情：</div>
+    <div id="dbgSegmentList"></div>
+    <button class="btn btn-secondary btn-small debug-close" id="btnDebugClose">关闭</button>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+const $ = id => document.getElementById(id);
+
+const inputScreen = $('input-screen');
+const simulationScreen = $('simulation-screen');
+const gameScreen = $('game-screen');
+const resultScreen = $('result-screen');
+const aboutScreen = $('about-screen');
+const debugOverlay = $('debug-overlay');
+
+const inpDuration = $('inpDuration');
+const inpSuccess = $('inpSuccess');
+const inpMinBPM = $('inpMinBPM');
+const inpMaxBPM = $('inpMaxBPM');
+const inpImages = $('inpImages');
+const inpImageDur = $('inpImageDur');
+const fileInfo = $('fileInfo');
+const toggleStrength = $('toggleStrength');
+const toggleLength = $('toggleLength');
+const toggleSegment = $('toggleSegment');
+const toggleTimer = $('toggleTimer');
+const toggleRuined = $('toggleRuined');
+const inpRuinedProb = $('inpRuinedProb');
+const toggleRest = $('toggleRest');
+const inpRestCount = $('inpRestCount');
+const toggleEdging = $('toggleEdging');
+const toggleEndSound = $('toggleEndSound');
+const toast = $('toast');
+
+const gameTimer = $('gameTimer');
+const gameTimerMs = $('gameTimerMs');
+const timerWrap = $('timerWrap');
+const gameBPM = $('gameBPM');
+const gameSegLabel = $('gameSegLabel');
+const beatChar = $('beatChar');
+const beatBadge = $('beatBadge');
+const beatContent = $('beatContent');
+const progressBar = $('progressBar');
+const progressText = $('progressText');
+const imagePlaceholder = $('imagePlaceholder');
+const currentImage = $('currentImage');
+const instrStrength = $('instrStrength');
+const instrLength = $('instrLength');
+const gameInstructions = $('gameInstructions');
+const btnPause = $('btnPause');
+const btnGiveUp = $('btnGiveUp');
+const edgingBar = $('edgingBar');
+const btnEdgingArrive = $('btnEdgingArrive');
+const btnEdgingInstant = $('btnEdgingInstant');
+const btnEdgingLt3 = $('btnEdgingLt3');
+const btnEdging3_5 = $('btnEdging3_5');
+const btnEdging5_10 = $('btnEdging5_10');
+const btnEdging10_30 = $('btnEdging10_30');
+const edgingHint = $('edgingHint');
+const edgingRecordWrap = $('edgingRecordWrap');
+let endSoundTimer = null;
+
+const STRENGTH_OPTIONS = ['用空心手，禁止接触','用最轻的力度','用最舒服的力度','随便，如你所愿'];
+const LENGTH_OPTIONS = ['仅限尖端','仅限中段','仅限根部','全根','随便，如你所愿'];
+
+let useHand = true;
+let soundMode = 'metronome';
+let images = [];
+let gameConfig = null;
+let audioCtx = null;
+let currentSoundMode = null;
+let lightBeatBuffer = null;
+let heavyBeatBuffer = null;
+let scheduledSources = [];
+let _segEndTimeout = null;
+
+let g_currentGameResult = null;
+let g_currentResultType = null;
+
+const SHI_WAV_B64 = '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';
+const KO_WAV_B64  = 'UklGRkgfAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAATElTVBoAAABJTkZPSVNGVA4AAABMYXZmNjIuMTIuMTAyAGRhdGECHwAA1v/z/+7/5v/2/xIADwD9/wAADQAKAAsA6v/1/ygA9v/c//T/+f8XABUA8v88ADwAAQD2/wQAGAD7/+v/5v/8//j/wv/L/9f/4P/G/8b/8v/2/+j/oP8PACgA8v8IAP//IQAJAAgA9P8IABgAAwD+/+f/DQAuAO//IgAzABYAAgAIAB8ACAD3/+7/7/8MAA0A7f/Y/+n/8f/9/+3/9v8XABQABwD1//b/BQAzABEADwAbABYABADi//b////6//L/EwAwACMAHgAMAP3/BgDf/9D/x//2/+L/v//M/wcAHgAiAP3/FwAvABgAAwD6/yQAGAALAPL/AQAZAAsA9P8BAPb/DgDf/9b//f/t/+//1//t////AgD8//H/EgARAOH/7P/x//H/9v/w//r/GAAMACEAOgAaABYAEgApAP3//P8MABsACwDy//D/x//a/9j/y//n//r/4//m/83/w//d/8f/FgBBACsAEQAaAAcA+P/m//b/EwAZAAwAGgASABMADgAMAAQAEQAHAAMADgAIAPr/+f/p//L/BQDx/wIA9P/y//f/AgD6/wUACwD9//7/+f/3//r/BAAaAAsABgD///v/+P8CAAoABAD5//7//v/+//7/+/8DAAQA///6//v/AQABAP//+//+/wAA/f///wIAAwD///7/AAAAAAAA/v////7//v/+/////////////v////7/AAAAAP///////////////////v/+//7//v///wAAAAAAAP//AAD////////+//////////////////////////7//////////v/+//7//v////////8AAP///v///////v///wAAAAAAAAAA/////wAA///////////+//7////+//7//v/+//////////////////////////////////7//v//////////////AAAAAP/////+/wAA//////////8AAP////////////////7//v///wAAAAAAAAAA//8AAP/////////////+//7//v/+//7//v/+//7//v////7////+//7//v/+/////////////////wAAAAD//////////wAA////////AAAAAP7/AAAAAAAAAAAAAAAA////////////////////////AAD//////////wAAAAD//////v/+/////v/+//7//v/+//7//v/+//7///////////////////////////8AAP//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8AAAAA//////////////7//v/+//7//v/+/////v/+/////////wAA//8AAAAAAAD///7//v/+//7//v/+//7//v/+//////////////8AAAAA//8AAAAAAAAAAP//AAD///////8AAAAAAAD/////AAD///////8AAP//AAD///7///////7//v/+//7//v/+//7///////7//v/+//7//v/+//7//v/+//7//v///////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////v////////////////8AAAAA/v////7//v///////////////////////////////////wAA/v///////v/+//7//v/+////////////AAD/////AAD//////////////////////v/////////////////+////AAD///////8AAAAA//8AAP///////////////////////////v/+////AAD///7//v/+//7///////7//////////////////////wAA//8AAP//AAD//wAAAAAAAAAAAAAAAAAAAAD//wAAAAAAAP////////7///////7///////////////7///////7//v/+////AAD+///////+/////v///wAA/////////////wAAAAAAAAAA/////////////////v/+/wAAAAD//wAAAAAAAP///////////////////////////////////v//////AAAAAP///v////////////7//v/+//7//v/+//7//v///////v8AAAAAAAAAAAAAAAAAAP//AAAAAAAA////////AAAAAAAA/////wAA//8AAP////////7//////////////////////////////wAA//8AAP//AAAAAAAAAAAAAP//////////////////////////////////////////////////AAD////////+//7//v/+//7//v/+//7///////////8AAAAA////////AAAAAAAA/////wAAAAAAAAAAAAAAAP///////////v/+//7//v/+//7//v/+////////////AAAAAAAAAAAAAAAAAAD///7//v////7//v/+///////+//7////+/wAA//////////////////////////8AAP7//v//////////////AAAAAP////////////8AAP//////////////////////////AAAAAP///v/+/////v/+//7//v///////////////////wAAAAAAAAAAAAAAAAAAAAAAAP/////+//7//v/+//7///////////////////////////8AAP/////+/////////////v//////AAAAAP///////////v/////////////////+/wAA//////////////7///8AAAAA//////7/////////AAD//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/////+///////+/////////////v/+///////+/////v/+//7//v/+/////v/+/////v/+//7//v///////v/+////AAAAAAAA//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP7//v////7////+//7//v/+//7//v/+//7///////7//v/+//7////+//7//v////7/////////AAAAAAAAAAAAAAAA/v8AAAAAAAAAAP////////////////7//////////////wAA////////////////////////AAD///////////////8AAP///v////7///////7//v/+//7//v/+//////////////////7//v//////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////////////////////////7///////7//v/+//7//v/+//7//v/+//7//v/+//7//v///wAAAAD///////8AAP///v/+//7////+/wAA//8AAAAAAAD////////+///////////////////////////////+/wAA//////7///////////////////////7/AAD//wAAAAAAAAAAAAD///////8AAAAA/v/+//7//v/+////////////AAD///////////7////+//////////////////////////////8AAP///////////v///////////////////////////////////////////////////////v/+//7//v/////////////////////////+//7////+//7//v////7//v/+//7//v/+////AAD//////////////////wAA///////////+/wAAAAD/////AAD///////8AAP///////wAAAAAAAP////////7/////////AAD+//7//v////7//v/+//7//v/+//7//v//////AAD//wAAAAAAAP////////////////////////7//v/+//7//v/+//7/AAAAAP//AAAAAAAA//8AAAAA/v8AAP//////////AAAAAP////8AAAAAAAD+//7//v///////v////7//v/+/////v/+//7//v/////////+//7//v/+//7//v///////v/+////AAD//wAA////////////////AAAAAAAAAAAAAAAAAAD//////////////////////////////v////7////+//7//v/+//7//v/+//7/////////AAAAAP///v/+//////////////8AAAAAAAAAAAAA//////////8AAAAA//8AAAAA////////AAD/////////////AAD+//7//v/+//7//v/+//7//v/+//7//f/+//7///////7///////7//v///wAA//////////////////////////8AAAAA//8AAAAA//////////8AAAAAAAAAAP//////////AAD////////+///////+//7//v/+//////8AAP7////+//7////+/////v/9//7////9/////v/+//7////////////+////AAD9////AAAAAAEAAQABAAIAAQABAAAA//8BAAEAAAD/////AAD///7//v///wAA/////wAAAQD///////8CAAIA///+////AAACAAEA//////7/AQD///3//v8DAAIAAgD///7///8CAPv/+/8AAPv/AwD9//r/AwAJAP//BAD1/wYAAwAEAPf/9P/x/wsAAQD8/+//CAAVABoA9P/y/wMACwAHAPf/8f8AAAAA8v/e/+r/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';
+
+let gameState = {
+  running: false, paused: false, currentSeg: 0,
+  segStartReal: 0, pausedAt: 0, totalPaused: 0,
+  gameStartReal: 0, beatIdx: 0, imageIdx: 0,
+  animFrame: null, imageTimer: null,
+  gaveUp: false, finished: false,
+  edgingRecords: [], edgingArriveTime: null
+};
+
+function showScreen(screen) {
+  [inputScreen, simulationScreen, gameScreen, resultScreen, aboutScreen].forEach(s => s.classList.remove('active'));
+  screen.classList.add('active');
+}
+
+// ============ AUDIO ============
+function base64ToBuffer(base64) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes.buffer;
+}
+
+async function initAudio() {
+  if (audioCtx && currentSoundMode === soundMode) return;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (soundMode === 'metronome') {
+    lightBeatBuffer = createBeatBuffer('light');
+    heavyBeatBuffer = createBeatBuffer('heavy');
+  } else {
+    lightBeatBuffer = await audioCtx.decodeAudioData(base64ToBuffer(KO_WAV_B64));
+    heavyBeatBuffer = await audioCtx.decodeAudioData(base64ToBuffer(SHI_WAV_B64));
+  }
+  currentSoundMode = soundMode;
+}
+
+function createBeatBuffer(type) {
+  const sr = audioCtx.sampleRate;
+  const dur = type === 'heavy' ? 0.1 : 0.06;
+  const len = Math.floor(sr * dur);
+  const buffer = audioCtx.createBuffer(1, len, sr);
+  const data = buffer.getChannelData(0);
+  const freq = type === 'heavy' ? 500 : 1000;
+  const amp = type === 'heavy' ? 0.7 : 0.4;
+  const decay = type === 'heavy' ? 50 : 80;
+  for (let i = 0; i < len; i++) {
+    const t = i / sr;
+    data[i] = Math.sin(2 * Math.PI * freq * t) * Math.exp(-t * decay) * amp * (0.8 + Math.random() * 0.4);
+  }
+  return buffer;
+}
+
+function playBeat(type, scheduledTime, force) {
+  if (!audioCtx) return;
+  if (!force && !gameState.running) return;
+  const source = audioCtx.createBufferSource();
+  source.buffer = type === 'heavy' ? heavyBeatBuffer : lightBeatBuffer;
+  const gainNode = audioCtx.createGain();
+  source.connect(gainNode);
+  gainNode.connect(audioCtx.destination);
+  const t = scheduledTime || audioCtx.currentTime;
+  const duration = source.buffer.duration;
+  gainNode.gain.setValueAtTime(1, t);
+  gainNode.gain.setTargetAtTime(0.001, t + Math.max(0.04, duration - 0.06), 0.015);
+  source.start(t);
+  scheduledSources.push(source);
+}
+
+function scheduleSegmentBeats(segIdx) {
+  const seg = gameConfig.segments[segIdx];
+  if (!seg || !audioCtx || seg.type === 'rest') return;
+  const { beatInterval, beats } = seg;
+  const now = audioCtx.currentTime;
+  for (let i = 0; i < beats; i++) {
+    playBeat(i % 2 === 0 ? 'light' : 'heavy', now + i * beatInterval);
+  }
+}
+
+function cancelScheduledSound() {
+  scheduledSources.forEach(s => { try { s.stop(); } catch(e) {} });
+  scheduledSources = [];
+  if (_segEndTimeout) { clearTimeout(_segEndTimeout); _segEndTimeout = null; }
+}
+
+// ============ IMAGE HANDLING ============
+inpImages.addEventListener('change', function() {
+  const files = Array.from(inpImages.files).filter(f => f.type.startsWith('image/'));
+  if (files.length === 0) { fileInfo.textContent = '未选择图片'; images = []; return; }
+  fileInfo.textContent = '正在加载 ' + files.length + ' 张图片...';
+  images = []; let loaded = 0;
+  files.forEach(file => {
+    const r = new FileReader();
+    r.onload = e => { images.push(e.target.result); loaded++; if (loaded === files.length) fileInfo.textContent = '已加载 ' + images.length + ' 张图片'; };
+    r.readAsDataURL(file);
+  });
+});
+
+// ============ MODE SELECT ============
+$('modeSelect').addEventListener('click', function(e) {
+  const btn = e.target.closest('.mode-btn');
+  if (!btn) return;
+  this.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  useHand = btn.dataset.mode === 'hand';
+  toggleStrength.disabled = !useHand;
+  if (useHand) { toggleStrength.checked = true; }
+  else { toggleStrength.checked = false; }
+});
+
+$('soundMode').addEventListener('click', function(e) {
+  const btn = e.target.closest('.mode-btn');
+  if (!btn) return;
+  this.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  soundMode = btn.dataset.sound;
+});
+
+toggleRuined.addEventListener('change', function() {
+  $('ruinedProbGroup').style.display = this.checked ? '' : 'none';
+});
+
+toggleRest.addEventListener('change', function() {
+  $('restCountGroup').style.display = this.checked ? '' : 'none';
+});
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ============ VALIDATION ============
+function validateInputs() {
+  let firstError = null;
+  let dur = parseInt(inpDuration.value, 10);
+  if (isNaN(dur) || dur < 60) dur = 60;
+  if (dur > 3700) dur = 3700;
+  inpDuration.value = dur;
+
+  const succ = inpSuccess.value.trim();
+  const succNum = parseInt(succ, 10);
+  if (succ === '' || isNaN(succNum) || succNum < 0 || succNum > 100 || String(succNum) !== succ) {
+    inpSuccess.classList.add('error');
+    if (!firstError) firstError = inpSuccess;
+  } else { inpSuccess.classList.remove('error'); }
+
+  let minB = parseInt(inpMinBPM.value, 10);
+  let maxB = parseInt(inpMaxBPM.value, 10);
+  if (isNaN(minB) || minB < 20) minB = 20;
+  if (minB > 310) minB = 310;
+  if (isNaN(maxB) || maxB < 20) maxB = 20;
+  if (maxB > 310) maxB = 310;
+  if (minB >= maxB) [minB, maxB] = [maxB, minB];
+  inpMinBPM.value = minB;
+  inpMaxBPM.value = maxB;
+
+  if (firstError) { firstError.focus(); return null; }
+
+  let restEnabled = toggleRest.checked;
+  let restCount = 0;
+  if (restEnabled) {
+    restCount = parseInt(inpRestCount.value, 10) || 0;
+    if (restCount < 0) restCount = 0;
+    const maxAllowed = Math.floor(dur * 0.1 / 15);
+    if (restCount > maxAllowed) {
+      restCount = maxAllowed;
+      inpRestCount.value = maxAllowed;
+      showToast('休息总时长不能超过节拍器时长的10%，已自动调整为 ' + maxAllowed + ' 次');
+    }
+  }
+
+  return {
+    useHand,
+    soundMode,
+    showStrength: useHand && toggleStrength.checked,
+    showLength: toggleLength.checked,
+    showSegment: toggleSegment.checked,
+    showTimer: toggleTimer.checked,
+    inputDuration: dur,
+    actualDuration: Math.round(dur * (0.9 + Math.random() * 0.2)),
+    successThreshold: succNum,
+    ruinedEnabled: toggleRuined.checked,
+    ruinedProb: toggleRuined.checked ? Math.max(0, Math.min(100, parseInt(inpRuinedProb.value, 10) || 10)) : 0,
+    restEnabled: restEnabled,
+    restCount: restCount,
+    edgingEnabled: toggleEdging.checked,
+    endSoundEnabled: toggleEndSound.checked,
+    restEnabled: toggleRest.checked,
+    restCount: 0,
+    minBPM: minB, maxBPM: maxB,
+    imageDuration: Math.max(0.5, parseFloat(inpImageDur.value) || 5),
+    images: images
+  };
+}
+
+// ============ GAME CONFIG GENERATION ============
+function generateSegments(totalDuration, minBPM, maxBPM, useHand, showStrength, showLength, restEnabled, restCount) {
+  const REST_DUR = 15;
+  const restTime = restEnabled ? restCount * REST_DUR : 0;
+  const activeTime = Math.max(1, totalDuration - restTime);
+  const activeSegments = [];
+  let remaining = activeTime;
+  const MIN = 8, MAX = 30;
+  while (remaining > 0.01) {
+    let dur = remaining <= MAX ? remaining : MIN + Math.floor(Math.random() * (MAX - MIN + 1));
+    dur = Math.max(MIN, Math.min(MAX, dur));
+    if (remaining - dur < MIN && remaining - dur > 0 && remaining <= MAX + MIN) dur = remaining;
+    const bpm = minBPM + Math.floor(Math.random() * (maxBPM - minBPM + 1));
+    const beatInterval = 60 / bpm;
+    let totalBeats = Math.floor(dur / beatInterval);
+    if (totalBeats % 2 !== 0) totalBeats++;
+    if (totalBeats < 2) totalBeats = 2;
+    const actualDur = totalBeats * beatInterval;
+    activeSegments.push({
+      type: 'active',
+      duration: Math.round(actualDur * 100) / 100,
+      bpm, beatInterval, beats: totalBeats,
+      strength: (useHand && showStrength) ? STRENGTH_OPTIONS[Math.floor(Math.random() * STRENGTH_OPTIONS.length)] : null,
+      length: showLength ? LENGTH_OPTIONS[Math.floor(Math.random() * LENGTH_OPTIONS.length)] : null
+    });
+    remaining -= actualDur;
+  }
+
+  if (!restEnabled || restCount === 0 || activeSegments.length === 0) return activeSegments;
+
+  const allSegments = [];
+  const positions = [];
+  for (let i = 1; i <= activeSegments.length && positions.length < restCount; i++) {
+    positions.push(i + positions.length);
+  }
+  for (let i = 0, restIdx = 0, activeIdx = 0; i < activeSegments.length + restCount; i++) {
+    if (restIdx < positions.length && i === positions[restIdx]) {
+      allSegments.push({ type: 'rest', bpm: 0, duration: REST_DUR, beatInterval: 0, beats: 0, strength: null, length: null });
+      restIdx++;
+    } else {
+      allSegments.push(activeSegments[activeIdx++]);
+    }
+  }
+  return allSegments;
+}
+
+function generateGameConfig(raw) {
+  const segments = generateSegments(raw.actualDuration, raw.minBPM, raw.maxBPM, raw.useHand, raw.showStrength, raw.showLength, raw.restEnabled, raw.restCount);
+  const actualSum = segments.reduce((s, seg) => s + seg.duration, 0);
+  return {
+    useHand: raw.useHand, inputDuration: raw.inputDuration,
+    actualDuration: Math.round(actualSum * 100) / 100,
+    successThreshold: raw.successThreshold,
+    restEnabled: raw.restEnabled, restCount: raw.restCount,
+    edgingEnabled: raw.edgingEnabled, endSoundEnabled: raw.endSoundEnabled,
+    minBPM: raw.minBPM, maxBPM: raw.maxBPM,
+    imageDuration: raw.imageDuration, images: raw.images,
+    showStrength: raw.showStrength, showLength: raw.showLength,
+    showSegment: raw.showSegment, showTimer: raw.showTimer, soundMode: raw.soundMode,
+    ruinedEnabled: raw.ruinedEnabled, ruinedProb: raw.ruinedProb,
+    segments: segments
+  };
+}
+
+// ============ SIMULATION ============
+function showSimulation() {
+  const cfg = gameConfig;
+  $('simMode').textContent = cfg.useHand ? '使用手' : '使用飞机杯';
+  $('simSegCount').textContent = cfg.segments.length + ' 段';
+  $('simInputDur').textContent = cfg.inputDuration + ' 秒';
+  $('simActualDur').textContent = cfg.actualDuration + ' 秒';
+  $('simThreshold').textContent = cfg.successThreshold + '%';
+  if (cfg.ruinedEnabled) {
+    $('simRuinedRow').style.display = '';
+    $('simRuinedProb').textContent = cfg.ruinedProb + '%';
+  } else {
+    $('simRuinedRow').style.display = 'none';
+  }
+  const roll = Math.random() * 100;
+  let resultText;
+  if (roll > cfg.successThreshold) resultText = '失败（模拟）';
+  else if (cfg.ruinedEnabled && (Math.random() * 100) <= cfg.ruinedProb) resultText = '毁灭高潮（模拟）';
+  else resultText = '射精！（模拟）';
+  $('simResult').textContent = resultText;
+  const list = $('simSegmentList');
+  list.innerHTML = '';
+  cfg.segments.forEach((seg, i) => {
+    const d = document.createElement('div');
+    d.className = 'sim-segment' + (seg.type === 'rest' ? ' sim-rest' : '');
+    if (seg.type === 'rest') {
+      d.innerHTML = '<span class="seg-idx">#' + (i+1) + '</span><span class="seg-dur">' + seg.duration.toFixed(1) + 's</span><span class="seg-bpm" style="color:var(--text2)">休息</span><span class="seg-strength">-</span><span class="seg-length">完全停止</span>';
+    } else {
+      d.innerHTML = '<span class="seg-idx">#' + (i+1) + '</span><span class="seg-dur">' + seg.duration.toFixed(1) + 's</span><span class="seg-bpm">' + seg.bpm + ' BPM</span><span class="seg-strength">' + (seg.strength || '-') + '</span><span class="seg-length">' + (seg.length || '-') + '</span>';
+    }
+    list.appendChild(d);
+  });
+  showScreen(simulationScreen);
+}
+
+// ============ GAME LOGIC ============
+function startGame() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  gameState = {
+    running: true, paused: false, currentSeg: 0,
+    segStartReal: performance.now() / 1000, pausedAt: 0, totalPaused: 0,
+    gameStartReal: performance.now() / 1000, beatIdx: 0, imageIdx: 0,
+    animFrame: null, imageTimer: null, gaveUp: false, finished: false,
+    edgingRecords: [], edgingArriveTime: null
+  };
+  scheduledSources = [];
+  _segEndTimeout = null;
+  g_currentGameResult = null;
+  g_currentResultType = null;
+  showScreen(gameScreen);
+  btnPause.disabled = false;
+  btnPause.textContent = '暂停';
+  if (gameConfig.edgingEnabled) {
+    edgingBar.classList.add('active');
+    btnEdgingArrive.style.display = '';
+    [btnEdgingInstant, btnEdgingLt3, btnEdging3_5, btnEdging5_10, btnEdging10_30].forEach(b => b.style.display = 'none');
+  } else {
+    edgingBar.classList.remove('active');
+  }
+  timerWrap.style.display = gameConfig.showTimer ? '' : 'none';
+  gameSegLabel.style.display = gameConfig.showSegment ? '' : 'none';
+  $('gameTop').style.display = (gameConfig.showTimer || gameConfig.showSegment) ? '' : 'none';
+  updateSegmentUI();
+  updateInstructions();
+  updateImage();
+  scheduleSegmentBeats(0);
+  const firstSeg = gameConfig.segments[0];
+  updateBeatDisplay(firstSeg && firstSeg.type === 'rest' ? 'rest' : 'light');
+  progressBar.style.width = '0%';
+  progressText.textContent = '0%';
+  if (gameConfig.images.length > 0) {
+    imageArea.style.display = '';
+    gameState.imageTimer = setInterval(() => {
+      if (!gameState.paused && gameState.running) {
+        gameState.imageIdx = Math.floor(Math.random() * gameConfig.images.length);
+        updateImage();
+      }
+    }, gameConfig.imageDuration * 1000);
+  } else {
+    imageArea.style.display = 'none';
+  }
+  gameLoop();
+}
+
+function updateSegmentUI() {
+  if (gameConfig.showSegment) {
+    gameSegLabel.style.display = '';
+    gameSegLabel.textContent = '段数 ' + (gameState.currentSeg + 1) + '/' + gameConfig.segments.length;
+  }
+  const seg = gameConfig.segments[gameState.currentSeg];
+  if (seg) gameBPM.textContent = seg.type === 'rest' ? '休息' : (seg.bpm + ' BPM');
+}
+
+function updateInstructions() {
+  const seg = gameConfig.segments[gameState.currentSeg];
+  if (!seg) return;
+  const strengthWrap = instrStrength.parentElement;
+  const lengthWrap = instrLength.parentElement;
+  if (seg.type === 'rest') {
+    strengthWrap.style.display = '';
+    instrStrength.textContent = '完全停止所有刺激';
+    lengthWrap.style.display = 'none';
+    gameInstructions.style.display = 'flex';
+    return;
+  }
+  if (gameConfig.showStrength) {
+    strengthWrap.style.display = '';
+    instrStrength.textContent = seg.strength || '-';
+  } else {
+    strengthWrap.style.display = 'none';
+  }
+  if (gameConfig.showLength) {
+    lengthWrap.style.display = '';
+    instrLength.textContent = seg.length || '-';
+  } else {
+    lengthWrap.style.display = 'none';
+  }
+  gameInstructions.style.display = (gameConfig.showStrength || gameConfig.showLength) ? 'flex' : 'none';
+}
+
+function updateBeatDisplay(type) {
+  if (type === 'rest') {
+    beatChar.textContent = '休息中';
+    beatChar.className = 'beat-char';
+    beatBadge.className = 'beat-badge';
+    return;
+  }
+  beatChar.textContent = type === 'light' ? '\u2B06\uFE0F' : '\u2B07\uFE0F';
+  beatChar.className = 'beat-char ' + (type === 'light' ? 'up' : 'down');
+  beatBadge.className = 'beat-badge ' + (type === 'light' ? 'up' : 'down');
+  beatContent.classList.add('beat-pulse');
+  setTimeout(() => beatContent.classList.remove('beat-pulse'), 80);
+}
+
+function updateImage() {
+  if (!gameConfig || gameConfig.images.length === 0) {
+    imagePlaceholder.style.display = 'block'; currentImage.style.display = 'none'; return;
+  }
+  imagePlaceholder.style.display = 'none';
+  currentImage.style.display = 'block';
+  currentImage.src = gameConfig.images[gameState.imageIdx % gameConfig.images.length];
+}
+
+function gameLoop() {
+  if (!gameState.running || gameState.finished) return;
+  if (gameState.paused) { gameState.animFrame = requestAnimationFrame(gameLoop); return; }
+
+  const now = performance.now() / 1000;
+  const elapsed = now - gameState.gameStartReal - gameState.totalPaused;
+  if (gameConfig.showTimer) {
+    const secs = Math.floor(elapsed);
+    const ms = Math.floor((elapsed - secs) * 100);
+    gameTimer.textContent = secs;
+    gameTimerMs.textContent = '.' + String(ms).padStart(2, '0');
+  }
+
+  const seg = gameConfig.segments[gameState.currentSeg];
+  if (seg) {
+    const segElapsed = now - gameState.segStartReal - gameState.totalPaused;
+    if (seg.type !== 'rest') {
+      const beatIdx = Math.floor(segElapsed / seg.beatInterval);
+      if (beatIdx !== gameState.beatIdx && beatIdx < seg.beats) {
+        gameState.beatIdx = beatIdx;
+        updateBeatDisplay(beatIdx % 2 === 0 ? 'light' : 'heavy');
+      }
+    }
+    const segProgress = Math.min(100, Math.max(0, (segElapsed / seg.duration) * 100));
+    progressBar.style.width = segProgress.toFixed(1) + '%';
+    progressText.textContent = segProgress.toFixed(0) + '%';
+    if (segElapsed >= seg.duration) {
+      onSegmentEnd();
+      if (!gameState.running || gameState.finished) return;
+    }
+  }
+
+  gameState.animFrame = requestAnimationFrame(gameLoop);
+}
+
+function onSegmentEnd() {
+  if (!gameState.running || gameState.finished) return;
+  if (_segEndTimeout) { clearTimeout(_segEndTimeout); _segEndTimeout = null; }
+  if (gameState.currentSeg + 1 >= gameConfig.segments.length) {
+    endGame(false);
+    return;
+  }
+  gameState.currentSeg++;
+  gameState.segStartReal = performance.now() / 1000 - gameState.totalPaused;
+  gameState.beatIdx = 0;
+  progressBar.style.width = '0%';
+  progressText.textContent = '0%';
+  cancelScheduledSound();
+  scheduleSegmentBeats(gameState.currentSeg);
+  updateSegmentUI();
+  updateInstructions();
+  const nextSeg = gameConfig.segments[gameState.currentSeg];
+  updateBeatDisplay(nextSeg && nextSeg.type === 'rest' ? 'rest' : 'light');
+}
+
+function pauseGame() {
+  if (!gameState.running || gameState.finished) return;
+  gameState.paused = true;
+  gameState.pausedAt = performance.now() / 1000;
+  btnPause.textContent = '继续';
+  cancelScheduledSound();
+  if (audioCtx) audioCtx.suspend();
+}
+
+function resumeGame() {
+  if (!gameState.running || gameState.finished) return;
+  const now = performance.now() / 1000;
+  gameState.totalPaused += now - gameState.pausedAt;
+  gameState.paused = false;
+  btnPause.textContent = '暂停';
+  if (audioCtx) audioCtx.resume();
+  const seg = gameConfig.segments[gameState.currentSeg];
+  if (seg) {
+    const segElapsed = now - gameState.segStartReal - gameState.totalPaused;
+    if (segElapsed >= seg.duration) { onSegmentEnd(); return; }
+    if (seg.type !== 'rest') {
+      const beatIdx = Math.floor(segElapsed / seg.beatInterval);
+      gameState.beatIdx = beatIdx;
+      const nowAudio = audioCtx.currentTime;
+      for (let i = beatIdx; i < seg.beats; i++) {
+        playBeat(i % 2 === 0 ? 'light' : 'heavy', nowAudio + (i - beatIdx) * seg.beatInterval);
+      }
+    }
+    const remaining = seg.duration - segElapsed;
+    _segEndTimeout = setTimeout(onSegmentEnd, remaining * 1000);
+  }
+}
+
+function endGame(gaveUp) {
+  gameState.running = false;
+  gameState.finished = true;
+  gameState.gaveUp = gaveUp;
+  cancelScheduledSound();
+  if (gameState.imageTimer) { clearInterval(gameState.imageTimer); gameState.imageTimer = null; }
+  if (gameState.animFrame) { cancelAnimationFrame(gameState.animFrame); gameState.animFrame = null; }
+  if (audioCtx) audioCtx.suspend();
+  showResultScreen(gaveUp);
+}
+
+function showResultScreen(gaveUp) {
+  const rt = $('resultText');
+  const rs = $('resultSub');
+  rt.className = 'result-text';
+  if (gaveUp) {
+    rt.textContent = '杂鱼！'; rt.classList.add('giveup');
+    rs.textContent = '你选择了认输';
+    g_currentGameResult = false;
+    g_currentResultType = 'giveup';
+  } else {
+    const roll = Math.random() * 100;
+    if (roll > gameConfig.successThreshold) {
+      g_currentGameResult = false;
+      g_currentResultType = 'fail';
+      rt.textContent = '请下次再来'; rt.classList.add('fail'); rs.textContent = '';
+    } else if (gameConfig.ruinedEnabled && (Math.random() * 100) <= gameConfig.ruinedProb) {
+      g_currentGameResult = false;
+      g_currentResultType = 'ruined';
+      rt.textContent = '毁灭高潮'; rt.classList.add('ruined'); rs.textContent = '';
+    } else {
+      g_currentGameResult = true;
+      g_currentResultType = 'success';
+      rt.textContent = '射精！'; rt.classList.add('success'); rs.textContent = '';
+    }
+  }
+  showEdgingRecords();
+  showScreen(resultScreen);
+  if (gameConfig.endSoundEnabled && !gaveUp && g_currentResultType !== 'fail' && gameConfig.maxBPM > 0) {
+    playEndSound();
+  }
+}
+
+function showEdgingRecords() {
+  const recs = gameState.edgingRecords;
+  const arrTime = gameState.edgingArriveTime;
+  if (!gameConfig.edgingEnabled || (arrTime === null && recs.length === 0)) {
+    edgingRecordWrap.innerHTML = '';
+    return;
+  }
+  const rangeLabels = { instant: '一瞬间', lt3: '＜3秒', '3-5': '3~5秒', '5-10': '5~10秒', '10-30': '10~30秒' };
+  const rangeMin = { instant: 0.5, lt3: 1, '3-5': 3, '5-10': 5, '10-30': 10 };
+  const rangeMax = { instant: 0.5, lt3: 3, '3-5': 5, '5-10': 10, '10-30': 30 };
+  let totalMin = 0, totalMax = 0;
+  let html = '<h4>寸止记录</h4>';
+  let idx = 0;
+  if (arrTime !== null) {
+    html += '<div class="edging-record-item"><span>' + idx + '# ' + arrTime + 's</span><span style="color:var(--accent)">到达寸止</span></div>';
+    idx++;
+  }
+  recs.forEach((r) => {
+    html += '<div class="edging-record-item"><span>' + idx + '# ' + r.gameTime + 's</span><span>' + rangeLabels[r.range] + '</span></div>';
+    totalMin += rangeMin[r.range];
+    totalMax += rangeMax[r.range];
+    idx++;
+  });
+  html += '<div class="edging-summary">';
+  html += '<div class="row"><span>总次数</span><span>' + recs.length + ' 次</span></div>';
+  html += '<div class="row" style="color:var(--accent);margin-top:4px"><span>预估总时长</span><span>' + totalMin + '~' + totalMax + ' 秒</span></div>';
+  html += '</div>';
+  edgingRecordWrap.innerHTML = html;
+}
+
+function playEndSound() {
+  if (!audioCtx || audioCtx.state === 'suspended') audioCtx.resume();
+  const maxBPM = gameConfig.maxBPM;
+  const interval = 60 / maxBPM;
+  const now = audioCtx.currentTime;
+  for (let i = 0; i < 30 / interval; i++) {
+    const t = now + i * interval;
+    playBeat(i % 2 === 0 ? 'light' : 'heavy', t, true);
+  }
+}
+
+function stopEndSound() {
+  if (endSoundTimer) { clearInterval(endSoundTimer); endSoundTimer = null; }
+  cancelScheduledSound();
+}
+
+// ============ DEBUG OVERLAY ============
+function showDebugOverlay() {
+  if (!gameConfig) return;
+  const cfg = gameConfig;
+  $('dbgMode').textContent = cfg.useHand ? '使用手' : '使用飞机杯';
+  $('dbgSegCount').textContent = cfg.segments.length + ' 段';
+  $('dbgInputDur').textContent = cfg.inputDuration + ' 秒';
+  $('dbgActualDur').textContent = cfg.actualDuration + ' 秒';
+  $('dbgThreshold').textContent = cfg.successThreshold + '%';
+  if (cfg.ruinedEnabled) {
+    $('dbgRuinedRow').style.display = '';
+    $('dbgRuinedProb').textContent = cfg.ruinedProb + '%';
+  } else {
+    $('dbgRuinedRow').style.display = 'none';
+  }
+  $('dbgResult').textContent = g_currentResultType === null ? '等待结算' : (
+    g_currentResultType === 'success' ? '射精！' :
+    g_currentResultType === 'ruined' ? '毁灭高潮' :
+    g_currentResultType === 'fail' ? '失败' : '认输'
+  );
+  const list = $('dbgSegmentList');
+  list.innerHTML = '';
+  cfg.segments.forEach((seg, i) => {
+    const div = document.createElement('div');
+    div.className = 'debug-row' + ((i === gameState.currentSeg && gameState.running) ? ' highlight' : '');
+    if (seg.type === 'rest') {
+      div.innerHTML = '<span>段 ' + (i+1) + '</span><span class="val" style="color:var(--text2)">休息 15s</span>';
+    } else {
+      div.innerHTML = '<span>段 ' + (i+1) + '</span><span class="val">' + seg.bpm + ' BPM | ' + (seg.strength || '-') + ' | ' + seg.length + '</span>';
+    }
+    list.appendChild(div);
+  });
+  debugOverlay.classList.add('active');
+}
+
+function hideDebugOverlay() { debugOverlay.classList.remove('active'); }
+$('btnDebugClose').addEventListener('click', hideDebugOverlay);
+debugOverlay.addEventListener('click', function(e) { if (e.target === debugOverlay) hideDebugOverlay(); });
+
+// ============ KEYBOARD / TOUCH PATTERN ============
+let downKeyCount = 0, downKeyTimer = null;
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'ArrowDown' || e.key === 'Down') {
+    downKeyCount++;
+    if (downKeyTimer) clearTimeout(downKeyTimer);
+    downKeyTimer = setTimeout(() => { downKeyCount = 0; }, 1500);
+    if (downKeyCount >= 4) {
+      downKeyCount = 0;
+      if (gameState.running || gameScreen.classList.contains('active')) showDebugOverlay();
+    }
+  } else { downKeyCount = 0; }
+});
+
+let touchStartY = 0;
+const touchPattern = [];
+
+document.addEventListener('touchstart', function(e) {
+  if (e.touches.length === 1) touchStartY = e.touches[0].clientY;
+}, { passive: true });
+
+document.addEventListener('touchend', function(e) {
+  const endY = e.changedTouches[0]?.clientY;
+  if (endY === undefined || touchStartY === 0) return;
+  const diff = touchStartY - endY;
+  if (Math.abs(diff) < 50) return;
+  const dir = diff > 0 ? 'up' : 'down';
+  touchPattern.push(dir);
+  if (touchPattern.length > 4) touchPattern.shift();
+  touchStartY = 0;
+  if (touchPattern.length === 4 && touchPattern[0] === 'up' && touchPattern[1] === 'down' && touchPattern[2] === 'up' && touchPattern[3] === 'down') {
+    touchPattern.length = 0;
+    if (gameState.running || gameScreen.classList.contains('active')) showDebugOverlay();
+  }
+}, { passive: true });
+
+// ============ BUTTON HANDLERS ============
+$('btnSimulate').addEventListener('click', async function() {
+  const raw = validateInputs();
+  if (!raw) return;
+  if (raw.images.length === 0 && !confirm('未选择任何图片，游戏将不显示图片。确定继续吗？')) return;
+  await initAudio();
+  gameConfig = generateGameConfig(raw);
+  showSimulation();
+});
+
+$('btnSimBack').addEventListener('click', () => showScreen(inputScreen));
+$('btnSimEnter').addEventListener('click', startGame);
+
+$('btnConfirm').addEventListener('click', async function() {
+  const raw = validateInputs();
+  if (!raw) return;
+  if (raw.images.length === 0 && !confirm('未选择任何图片，游戏将不显示图片。确定继续吗？')) return;
+  await initAudio();
+  gameConfig = generateGameConfig(raw);
+  startGame();
+});
+
+$('btnPause').addEventListener('click', function() {
+  if (!gameState.running || gameState.finished) return;
+  gameState.paused ? resumeGame() : pauseGame();
+});
+
+$('btnGiveUp').addEventListener('click', function() {
+  if (gameState.running && !gameState.finished) endGame(true);
+});
+
+btnEdgingArrive.addEventListener('click', function() {
+  if (!gameState.running || gameState.finished || gameState.paused) return;
+  const now = performance.now() / 1000;
+  gameState.edgingArriveTime = Math.floor(now - gameState.gameStartReal - gameState.totalPaused);
+  this.style.display = 'none';
+  edgingHint.style.display = '';
+  [btnEdgingInstant, btnEdgingLt3, btnEdging3_5, btnEdging5_10, btnEdging10_30].forEach(b => b.style.display = '');
+});
+
+function recordEdging(range) {
+  if (!gameState.running || gameState.finished || gameState.paused) return;
+  const labels = { instant: '一瞬间', lt3: '＜3秒', '3-5': '3~5秒', '5-10': '5~10秒', '10-30': '10~30秒' };
+  const now = performance.now() / 1000;
+  const curTime = Math.floor(now - gameState.gameStartReal - gameState.totalPaused);
+  const arriveTime = gameState.edgingArriveTime !== null ? gameState.edgingArriveTime : curTime;
+  gameState.edgingRecords.push({ arriveTime: arriveTime, gameTime: curTime, range: range });
+  showToast('到达:' + arriveTime + 's → 结束:' + curTime + 's 寸止' + labels[range]);
+}
+
+btnEdgingInstant.addEventListener('click', () => recordEdging('instant'));
+btnEdgingLt3.addEventListener('click', () => recordEdging('lt3'));
+btnEdging3_5.addEventListener('click', () => recordEdging('3-5'));
+btnEdging5_10.addEventListener('click', () => recordEdging('5-10'));
+btnEdging10_30.addEventListener('click', () => recordEdging('10-30'));
+
+$('btnAbout').addEventListener('click', () => showScreen(aboutScreen));
+$('btnAboutBack').addEventListener('click', () => showScreen(inputScreen));
+
+$('btnBackToInput').addEventListener('click', function() {
+  stopEndSound();
+  cancelScheduledSound();
+  if (gameState.imageTimer) { clearInterval(gameState.imageTimer); gameState.imageTimer = null; }
+  if (gameState.animFrame) { cancelAnimationFrame(gameState.animFrame); gameState.animFrame = null; }
+  if (audioCtx) audioCtx.suspend();
+  gameState.running = false;
+  gameState.finished = false;
+  gameState.gaveUp = false;
+  gameConfig = null;
+  g_currentGameResult = null;
+  g_currentResultType = null;
+  showScreen(inputScreen);
+});
+
+inpDuration.addEventListener('blur', function() {
+  let v = parseInt(this.value, 10);
+  if (isNaN(v) || v < 60) this.value = 60;
+  if (v > 3700) this.value = 3700;
+});
+inpMinBPM.addEventListener('blur', function() {
+  let v = parseInt(this.value, 10);
+  if (isNaN(v) || v < 20) this.value = 20;
+  if (v > 310) this.value = 310;
+});
+inpMaxBPM.addEventListener('blur', function() {
+  let v = parseInt(this.value, 10);
+  if (isNaN(v) || v < 20) this.value = 20;
+  if (v > 310) this.value = 310;
+});
+inpSuccess.addEventListener('input', function() { this.classList.remove('error'); });
+
+})();
+</script>
+</body>
+</html>
